@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/word-diff-result.schema.json",
+  "title": "WordDiffResult",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "comparisonId",
+    "docTitle",
+    "coordinateSystem",
+    "documents",
+    "summary",
+    "diffs"
+  ],
+  "$defs": {
+    "point": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "integer", "minimum": 0},
+        {"type": "integer", "minimum": 0},
+        {"type": "integer", "minimum": 0}
+      ],
+      "items": false,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "polygon": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/point"},
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "ord": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/polygon"}
+    },
+    "page": {
+      "type": "object",
+      "required": ["pageIndex", "width", "height", "pdfWidthPt", "pdfHeightPt"],
+      "properties": {
+        "pageIndex": {"type": "integer", "minimum": 0},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "pdfWidthPt": {"type": "number", "exclusiveMinimum": 0},
+        "pdfHeightPt": {"type": "number", "exclusiveMinimum": 0},
+        "imagePath": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "document": {
+      "type": "object",
+      "required": ["name", "pageCount", "pages", "renderer"],
+      "properties": {
+        "name": {"type": "string"},
+        "sourcePath": {"type": "string"},
+        "pdfPath": {"type": "string"},
+        "renderer": {"enum": ["word", "libreoffice"]},
+        "pageCount": {"type": "integer", "minimum": 1},
+        "pages": {"type": "array", "items": {"$ref": "#/$defs/page"}}
+      },
+      "additionalProperties": true
+    },
+    "diff": {
+      "type": "object",
+      "required": [
+        "leftOrd",
+        "rightOrd",
+        "transcription",
+        "type",
+        "filterType",
+        "uniqueKey",
+        "leftDialogOpen",
+        "rightDialogOpen",
+        "matchConfidence",
+        "coordinateConfidence"
+      ],
+      "properties": {
+        "leftOrd": {"$ref": "#/$defs/ord"},
+        "rightOrd": {"$ref": "#/$defs/ord"},
+        "leftAnchorOrd": {"$ref": "#/$defs/ord"},
+        "rightAnchorOrd": {"$ref": "#/$defs/ord"},
+        "transcription": {
+          "type": "object",
+          "required": ["left", "right"],
+          "properties": {
+            "left": {"type": "string"},
+            "right": {"type": "string"}
+          },
+          "additionalProperties": false
+        },
+        "type": {
+          "enum": ["same", "modify", "modify_paragraph", "add", "delete"]
+        },
+        "filterType": {"enum": ["same", "modify", "add", "delete"]},
+        "uniqueKey": {"type": "string", "format": "uuid"},
+        "leftDialogOpen": {"type": "boolean"},
+        "rightDialogOpen": {"type": "boolean"},
+        "matchConfidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "coordinateConfidence": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "additionalProperties": true
+    }
+  },
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "comparisonId": {"type": "string"},
+    "docTitle": {"type": "object"},
+    "coordinateSystem": {"type": "object"},
+    "documents": {
+      "type": "object",
+      "required": ["left", "right"],
+      "properties": {
+        "left": {"$ref": "#/$defs/document"},
+        "right": {"$ref": "#/$defs/document"}
+      },
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "required": ["add", "modify", "delete", "same"],
+      "properties": {
+        "add": {"type": "integer", "minimum": 0},
+        "modify": {"type": "integer", "minimum": 0},
+        "delete": {"type": "integer", "minimum": 0},
+        "same": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "diffs": {"type": "array", "items": {"$ref": "#/$defs/diff"}},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}
